@@ -42,15 +42,15 @@ where $n$ runs over the negatives and $q$ over the other positives of the list. 
 | SigLIP | `siglip` | – (one threshold for all pairs) | – | – |
 | CES (Veit & Wilber, 2020) | `ces` | the whole matrix (softmax) | no | $-\log$ |
 | mSAP (Smooth-AP, Brown et al., 2020) | `msap` | its row and its column | yes | $1-\mathrm{P}$ |
-| PNP-D$_s$ (Li et al., 2022) | `pnp-ds` | its row and its column | no | $-\log \mathrm{P}$ |
-| PNP-D$_q$ (Li et al., 2022) | `pnp-dq` | its row and its column | no | $1-\mathrm{P}^{\alpha}$ |
-| global PNP-D$_s$ | `gpnp-ds` | the whole matrix | no | $-\log \mathrm{P}$ |
-| global PNP-D$_q$ | `gpnp-dq` | the whole matrix | no | $1-\mathrm{P}^{\alpha}$ |
+| PNP-D<sub>s</sub> (Li et al., 2022) | `pnp-ds` | its row and its column | no | $-\log \mathrm{P}$ |
+| PNP-D<sub>q</sub> (Li et al., 2022) | `pnp-dq` | its row and its column | no | $1-\mathrm{P}^{\alpha}$ |
+| global PNP-D<sub>s</sub> | `gpnp-ds` | the whole matrix | no | $-\log \mathrm{P}$ |
+| global PNP-D<sub>q</sub> | `gpnp-dq` | the whole matrix | no | $1-\mathrm{P}^{\alpha}$ |
 | **gSAP** | `gsap` | the whole matrix | yes | $1-\mathrm{P}$ |
 | gSAP, $-\log$ | `gsap-log` | the whole matrix | yes | $-\log \mathrm{P}$ |
 | gSAP, annealed | `gsap-anneal` | the whole matrix | yes | $(1-\mathrm{P}^{\gamma})/\gamma$, $\gamma$: 0 → 1 |
 
-With one positive per query, as in image–text training, mSAP is PNP-D$_q$ with $\alpha=1$.
+With one positive per query, as in image–text training, mSAP is PNP-D<sub>q</sub> with $\alpha=1$.
 
 The training code is a fork of [OpenCLIP](https://github.com/mlfoundations/open_clip). All ranking losses live in one class, `SGAPLoss` in [`src/open_clip/loss.py`](src/open_clip/loss.py), which computes them exactly on the gathered similarity matrix of all GPUs, in chunks and with the positives split across GPUs. [`gsap_loss.py`](gsap_loss.py) is a short, single-file reference implementation of the same family for reading and reuse.
 
@@ -128,11 +128,11 @@ Retrieval is averaged over MS COCO, Flickr30k and Flickr8k. ZS-4 is the mean zer
 | SigLIP | learned | 40.4 ± 0.2 | 66.6 | 58.6 | 61.4 | 56.9 |
 | CES | learned | 38.2 ± 0.4 | 64.7 | 57.9 | 58.7 | 54.1 |
 | mSAP | $10^{-3}$ | 37.4 ± 0.4 | 65.5 | 57.7 | 60.0 | 55.3 |
-| PNP-D$_s$ | $10^{-3}$ | 37.4 ± 0.6 | 65.2 | 57.3 | 60.2 | 55.6 |
-| PNP-D$_q$, $\alpha=4$ | $10^{-3}$ | 36.2 ± 0.7 | 64.8 | 57.2 | 58.9 | 54.4 |
-| global PNP-D$_s$ | $10^{-4}$ | 41.1 ± 0.4 | 66.4 | **59.6** | 60.2 | 55.9 |
-| global PNP-D$_q$, $\alpha=1$ | $10^{-2}$ | 33.8 ± 1.0 | 61.6 | 54.4 | 52.3 | 49.1 |
-| global PNP-D$_q$, $\alpha=4$ | $10^{-2}$ | 26.2 ± 0.8 | 55.3 | 46.2 | 42.6 | 40.1 |
+| PNP-D<sub>s</sub> | $10^{-3}$ | 37.4 ± 0.6 | 65.2 | 57.3 | 60.2 | 55.6 |
+| PNP-D<sub>q</sub>, $\alpha=4$ | $10^{-3}$ | 36.2 ± 0.7 | 64.8 | 57.2 | 58.9 | 54.4 |
+| global PNP-D<sub>s</sub> | $10^{-4}$ | 41.1 ± 0.4 | 66.4 | **59.6** | 60.2 | 55.9 |
+| global PNP-D<sub>q</sub>, $\alpha=1$ | $10^{-2}$ | 33.8 ± 1.0 | 61.6 | 54.4 | 52.3 | 49.1 |
+| global PNP-D<sub>q</sub>, $\alpha=4$ | $10^{-2}$ | 26.2 ± 0.8 | 55.3 | 46.2 | 42.6 | 40.1 |
 | **gSAP** | $10^{-5}$ | **41.7 ± 0.4** | **66.9** | 59.5 | **61.8** | **57.2** |
 
 # Training CLIP from scratch
