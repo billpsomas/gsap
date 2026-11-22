@@ -1,0 +1,7 @@
+wds/mscoco_captions
+wds/flickr30k
+wds/flickr8k
+wds/imagenet1k
+wds/imagenetv2
+wds/imagenet-r
+wds/imagenet_sketch

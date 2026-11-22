@@ -1,0 +1,75 @@
+--- a/clip_benchmark/metrics/zeroshot_retrieval.py
++++ b/clip_benchmark/metrics/zeroshot_retrieval.py
+@@ -69,6 +69,9 @@
+     positive_pairs = torch.zeros_like(scores, dtype=bool)
+     positive_pairs[torch.arange(len(scores)), texts_image_index] = True
+     metrics = {}
++    metrics["gap"] = global_average_precision(scores, positive_pairs)
++    metrics["map_text_to_image"] = mean_average_precision(scores, positive_pairs)
++    metrics["map_image_to_text"] = mean_average_precision(scores.T, positive_pairs.T)
+     for recall_k in recall_k_list:
+         # Note that recall_at_k computes **actual** recall i.e. nb_true_positive/nb_positives, where the number
+         # of true positives, e.g. for text retrieval, is, for each image,  the number of retrieved texts matching that image among the top-k.
+@@ -124,3 +127,61 @@
+         result = func(x, y, *args, **kwargs).cpu()
+         results.append(result)
+     return torch.cat(results)
++
++def global_average_precision(scores, positives):
++    """
++    Global AP (micro-AP) over all pairs.
++    scores: float tensor of shape [N, M]
++    positives: bool tensor of shape [N, M]
++    """
++    s = scores.reshape(-1)
++    y = positives.reshape(-1)
++
++    # If there are no positives, AP is undefined; return 0.0 (or NaN if you prefer)
++    num_pos = int(y.sum().item())
++    if num_pos == 0:
++        return 0.0
++
++    # Sort by score descending
++    order = torch.argsort(s, descending=True)
++    y_sorted = y[order].to(torch.float32)
++
++    # Precision at each rank
++    tp = torch.cumsum(y_sorted, dim=0)
++    rank = torch.arange(1, y_sorted.numel() + 1, device=y_sorted.device, dtype=torch.float32)
++    precision = tp / rank
++
++    # AP = average of precisions at ranks where y==1
++    ap = (precision * y_sorted).sum() / num_pos
++    return float(ap.item())
++
++def mean_average_precision(scores, positives):
++    """
++    Standard retrieval mAP = mean over queries of AP(query).
++    scores: [Q, G]
++    positives: [Q, G] bool (can have 1 or more positives per query)
++    """
++    Q, G = scores.shape
++    ap_sum = 0.0
++    valid_q = 0
++
++    for i in range(Q):
++        y = positives[i]
++        npos = int(y.sum().item())
++        if npos == 0:
++            continue  # or treat as 0; skipping is common
++
++        order = torch.argsort(scores[i], descending=True)
++        y_sorted = y[order].to(torch.float32)
++
++        tp = torch.cumsum(y_sorted, dim=0)
++        rank = torch.arange(1, G + 1, device=scores.device, dtype=torch.float32)
++        precision = tp / rank
++
++        ap = (precision * y_sorted).sum() / npos
++        ap_sum += ap.item()
++        valid_q += 1
++
++    if valid_q == 0:
++        return 0.0
++    return ap_sum / valid_q
+\ No newline at end of file
